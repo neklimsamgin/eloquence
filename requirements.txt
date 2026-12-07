@@ -1,0 +1,20 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+# Python environment for the PhonetiScope analysis pipeline (scripts/phonetics/).
+# Installed into the project venv (.venv) by scripts/setup-python.sh and baked
+# into the Docker image. Pins reflect the tested working set.
+#
+# Alignment stack (wav2vec2 CTC forced alignment)
+torch==2.15.0+cpu
+torchaudio==2.11.1+cpu
+transformers==5.23.0
+# Measurement stack (Praat)
+praat-parselmouth==0.4.7
+# Local speech recognition (faster-whisper). ctranslate2/onnxruntime/huggingface-hub
+# come along transitively; onnxruntime is pinned because the full-file ASR pass
+# uses faster-whisper's built-in Silero VAD.
+faster-whisper==1.2.1
+onnxruntime==1.32.0
+numpy>=2.1,<2.2
+scipy>=1.14,<1.15
+matplotlib>=3.9,<3.10
+soundfile>=0.13,<0.14

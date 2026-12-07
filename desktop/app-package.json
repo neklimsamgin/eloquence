@@ -1,0 +1,8 @@
+{
+  "name": "eloquence",
+  "productName": "Eloquence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eloquence - local, offline phonetic analysis of English speech (Praat-style formants, pitch, spectrograms; whisper transcription; wav2vec2 alignment)",
+  "main": "desktop/main.js"
+}

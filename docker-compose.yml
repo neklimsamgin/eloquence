@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    image: phonetiscope:latest
+    container_name: phonetiscope
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # runtime config (overrides anything baked at build time)
+      DATABASE_URL: file:/app/db/custom.db
+      HF_HOME: /app/.cache/huggingface
+      PHONETICS_PYTHON: /app/.venv/bin/python
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      # local ASR (faster-whisper) — no credentials, no network at runtime.
+      # WHISPER_MODEL must name a model that was baked into the image
+      # (build-arg WHISPER_MODEL, default "small"); valid sizes:
+      # tiny | base | small | medium | large-v3 or a CTranslate2 repo id.
+      WHISPER_MODEL: small
+      WHISPER_DEVICE: cpu
+      WHISPER_COMPUTE_TYPE: int8
+      # transcription language. PhonetiScope targets English (RP) — "en" is
+      # the default and matches the espeak-en-gb G2P / vowel reference data;
+      # set another ISO code or "auto" for non-English material.
+      WHISPER_LANGUAGE: en
+      # models are pre-baked into the image; keep this set unless you mount an
+      # external cache and want runtime downloads
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      # persistent state on the host — survives rebuilds and restarts
+      - ./db:/app/db                 # SQLite database
+      - ./data:/app/data             # per-analysis data dirs (audio, analysis.json, figures)
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/analyses').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    # whisper-small int8 ASR peaks around ~0.8 GB, wav2vec2 alignment ~2 GB;
+    # 4 GB is a comfortable limit for the default model.
+    # mem_limit: 4g
+    stop_grace_period: 30s

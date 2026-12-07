@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+  // "windows" bundles the win-x64 query engine so the desktop app
+  // (Electron + bundled node.exe on Windows) can load the client generated
+  // on the Linux build machine.
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Analysis {
+  id          String   @id @default(cuid())
+  filename    String
+  status      String   @default("queued") // queued | processing | done | error
+  stage       String   @default("")       // human-readable current stage
+  progress    Int      @default(0)        // 0..100
+  error       String?
+  transcript  String?
+  wordCount   Int?
+  durationSec Float?
+  formantMax  Int      @default(5500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
